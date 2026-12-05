@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [Nexus_Companion_0.13_source.zip]
+    paths: [Nexus_Companion_0.13_source.zip, Nexus_Companion_0.14_source.zip]
 permissions:
   contents: read
 jobs:
@@ -23,7 +23,7 @@ jobs:
           go-version: '1.23.x'
           cache: false
       - name: Validate and extract approved snapshot
-        run: python tools/import_source.py Nexus_Companion_0.13_source.zip imported
+        run: python tools/import_source.py --auto imported
       - name: Test and build
         working-directory: imported
         run: |
@@ -47,17 +47,20 @@ jobs:
         if: runner.os == 'Windows'
         working-directory: imported
         run: go build -trimpath -ldflags="-s -w" -o NexusCompanion.exe .
-      - name: Native Windows startup smoke
-        if: runner.os == 'Windows'
+      - name: Native Windows startup smoke (0.13)
+        if: runner.os == 'Windows' && hashFiles('imported/diagnostics_smoke.py') == ''
         run: python tools/startup_smoke.py imported/NexusCompanion.exe
+      - name: Native Windows diagnostics smoke (0.14)
+        if: runner.os == 'Windows' && hashFiles('imported/diagnostics_smoke.py') != ''
+        run: python imported/diagnostics_smoke.py imported/NexusCompanion.exe
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:
-          name: nexus-companion-0.13-windows
+          name: nexus-companion-windows
           path: |
             imported/NexusCompanion.exe
             imported/README.md
-            imported/CHANGELOG_013.md
+            imported/CHANGELOG_*.md
           if-no-files-found: error
   import-branch:
     needs: verify
@@ -69,11 +72,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Prepare reviewed import branch
         run: |
-          python3 tools/import_source.py Nexus_Companion_0.13_source.zip imported
-          git switch -c import/alpha-0.13
-          rm Nexus_Companion_0.13_source.zip
+          python3 tools/import_source.py --auto imported
+          version=0.13
+          if [ -f Nexus_Companion_0.14_source.zip ]; then version=0.14; fi
+          branch="import/alpha-$version"
+          git switch -c "$branch"
+          rm -f Nexus_Companion_0.13_source.zip Nexus_Companion_0.14_source.zip
           cp -a imported/. .
           rm -rf imported
           git add -A
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import verified 0.13 source snapshot'
-          git push origin HEAD:refs/heads/import/alpha-0.13
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Import verified $version source snapshot"
+          git push origin "HEAD:refs/heads/$branch"
