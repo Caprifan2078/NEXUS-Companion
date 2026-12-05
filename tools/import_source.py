@@ -1,0 +1,51 @@
+"""Extract the reviewed source-only snapshot into a new directory."""
+import hashlib
+import pathlib
+import stat
+import sys
+import zipfile
+
+APPROVED_SHA256 = 'cb3549e1e90592f47a1dd7841bab8da96851baac930fc98cf02593274c8d29e8'
+
+
+def extract(archive: pathlib.Path, destination: pathlib.Path) -> None:
+    if destination.exists() or destination.is_symlink():
+        raise ValueError('destination already exists')
+    if archive.stat().st_size > 1_000_000:
+        raise ValueError('archive too large')
+    data = archive.read_bytes()
+    if hashlib.sha256(data).hexdigest() != APPROVED_SHA256:
+        raise ValueError('unapproved source archive SHA-256')
+    import io
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        entries = z.infolist()
+        if len(entries) != 64 or sum(i.file_size for i in entries) > 500_000:
+            raise ValueError('unexpected source manifest size')
+        names = set()
+        for entry in entries:
+            name = entry.filename
+            path = pathlib.PurePosixPath(name)
+            if (path.as_posix() != name or path.is_absolute() or '..' in path.parts
+                    or '\\' in name or ':' in name or name.casefold() in names
+                    or entry.is_dir() or stat.S_ISLNK(entry.external_attr >> 16)):
+                raise ValueError('unsafe archive entry: ' + name)
+            if not (name == '.github/workflows/ci.yml' or (len(path.parts) == 1 and
+                    (name in {'.gitignore', 'go.mod', 'index.html', 'README.md', 'TEST_RESULTS.txt'}
+                     or path.suffix in {'.go', '.py'} or (name.startswith('CHANGELOG_') and path.suffix == '.md')))):
+                raise ValueError('unexpected path: ' + name)
+            names.add(name.casefold())
+        if not {'go.mod', 'main.go', 'index.html', '.github/workflows/ci.yml'} <= names:
+            raise ValueError('required source missing')
+        destination.mkdir()
+        for entry in entries:
+            target = destination.joinpath(*pathlib.PurePosixPath(entry.filename).parts)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as f:
+                f.write(z.read(entry))
+    print('Verified and extracted 64 source files')
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 3:
+        raise SystemExit('usage: import_source.py ARCHIVE NEW_DIRECTORY')
+    extract(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]))
