@@ -1,0 +1,76 @@
+name: Import reviewed source
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [Nexus_Companion_0.13_source.zip]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - name: Validate and extract approved snapshot
+        run: python tools/import_source.py Nexus_Companion_0.13_source.zip imported
+      - name: Test and build
+        working-directory: imported
+        run: |
+          go vet ./...
+          go test -count=1 ./...
+          go build -trimpath ./...
+      - name: Race detector and integration tests
+        if: runner.os == 'Linux'
+        working-directory: imported
+        run: |
+          go test -race -count=1 ./...
+          go build -o /tmp/nexus-companion .
+          python smoke.py /tmp/nexus-companion
+          python recovery_smoke.py /tmp/nexus-companion
+          python apps_smoke.py /tmp/nexus-companion
+          python downloads_smoke.py /tmp/nexus-companion
+          python search_smoke.py /tmp/nexus-companion
+          python picture_smoke.py /tmp/nexus-companion
+          python conversation_smoke.py /tmp/nexus-companion
+      - name: Build Windows executable
+        if: runner.os == 'Windows'
+        working-directory: imported
+        run: go build -trimpath -ldflags="-s -w" -o NexusCompanion.exe .
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: nexus-companion-0.13-windows
+          path: |
+            imported/NexusCompanion.exe
+            imported/README.md
+            imported/CHANGELOG_013.md
+          if-no-files-found: error
+  import-branch:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare reviewed import branch
+        run: |
+          python3 tools/import_source.py Nexus_Companion_0.13_source.zip imported
+          git switch -c import/alpha-0.13
+          rm Nexus_Companion_0.13_source.zip
+          cp -a imported/. .
+          rm -rf imported
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import verified 0.13 source snapshot'
+          git push origin HEAD:refs/heads/import/alpha-0.13
