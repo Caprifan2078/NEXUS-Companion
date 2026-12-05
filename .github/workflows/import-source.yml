@@ -47,6 +47,9 @@ jobs:
         if: runner.os == 'Windows'
         working-directory: imported
         run: go build -trimpath -ldflags="-s -w" -o NexusCompanion.exe .
+      - name: Native Windows startup smoke
+        if: runner.os == 'Windows'
+        run: python tools/startup_smoke.py imported/NexusCompanion.exe
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:
