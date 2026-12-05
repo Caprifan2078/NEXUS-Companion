@@ -5,7 +5,10 @@ import stat
 import sys
 import zipfile
 
-APPROVED_SHA256 = 'cb3549e1e90592f47a1dd7841bab8da96851baac930fc98cf02593274c8d29e8'
+APPROVED = {
+    'Nexus_Companion_0.13_source.zip': ('cb3549e1e90592f47a1dd7841bab8da96851baac930fc98cf02593274c8d29e8', 64),
+    'Nexus_Companion_0.14_source.zip': ('46f18285ef1d8675f88e15ac41ca5937e3f6a1334193b247aad4ae7ef58b52d8', 68),
+}
 
 
 def extract(archive: pathlib.Path, destination: pathlib.Path) -> None:
@@ -14,12 +17,13 @@ def extract(archive: pathlib.Path, destination: pathlib.Path) -> None:
     if archive.stat().st_size > 1_000_000:
         raise ValueError('archive too large')
     data = archive.read_bytes()
-    if hashlib.sha256(data).hexdigest() != APPROVED_SHA256:
+    approved = APPROVED.get(archive.name)
+    if approved is None or hashlib.sha256(data).hexdigest() != approved[0]:
         raise ValueError('unapproved source archive SHA-256')
     import io
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         entries = z.infolist()
-        if len(entries) != 64 or sum(i.file_size for i in entries) > 500_000:
+        if len(entries) != approved[1] or sum(i.file_size for i in entries) > 500_000:
             raise ValueError('unexpected source manifest size')
         names = set()
         for entry in entries:
@@ -42,10 +46,15 @@ def extract(archive: pathlib.Path, destination: pathlib.Path) -> None:
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open('xb') as f:
                 f.write(z.read(entry))
-    print('Verified and extracted 64 source files')
+    print(f'Verified and extracted {approved[1]} source files')
 
 
 if __name__ == '__main__':
     if len(sys.argv) != 3:
         raise SystemExit('usage: import_source.py ARCHIVE NEW_DIRECTORY')
-    extract(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]))
+    name = sys.argv[1]
+    if name == '--auto':
+        name = next((p for p in reversed(APPROVED) if pathlib.Path(p).is_file()), '')
+        if not name:
+            raise SystemExit('Upload an approved source archive first')
+    extract(pathlib.Path(name), pathlib.Path(sys.argv[2]))
