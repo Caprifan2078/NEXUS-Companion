@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [Nexus_Companion_0.13_source.zip, Nexus_Companion_0.14_source.zip, Nexus_Companion_0.15_source.zip, Nexus_Companion_0.16_source.zip, Nexus_Companion_0.17_source.zip, Nexus_Companion_0.18_source.zip, Nexus_Companion_0.19_source.zip, Nexus_Companion_0.20_source.zip, Nexus_Companion_0.21_source.zip]
+    paths: [Nexus_Companion_0.13_source.zip, Nexus_Companion_0.14_source.zip, Nexus_Companion_0.15_source.zip, Nexus_Companion_0.16_source.zip, Nexus_Companion_0.17_source.zip, Nexus_Companion_0.18_source.zip, Nexus_Companion_0.19_source.zip, Nexus_Companion_0.20_source.zip, Nexus_Companion_0.21_source.zip, Nexus_Companion_0.22_source.zip]
 permissions:
   contents: read
 jobs:
@@ -98,9 +98,10 @@ jobs:
           if [ -f Nexus_Companion_0.19_source.zip ]; then version=0.19; fi
           if [ -f Nexus_Companion_0.20_source.zip ]; then version=0.20; fi
           if [ -f Nexus_Companion_0.21_source.zip ]; then version=0.21; fi
+          if [ -f Nexus_Companion_0.22_source.zip ]; then version=0.22; fi
           branch="import/alpha-$version"
           git switch -c "$branch"
-          rm -f Nexus_Companion_0.13_source.zip Nexus_Companion_0.14_source.zip Nexus_Companion_0.15_source.zip Nexus_Companion_0.16_source.zip Nexus_Companion_0.17_source.zip Nexus_Companion_0.18_source.zip Nexus_Companion_0.19_source.zip Nexus_Companion_0.20_source.zip Nexus_Companion_0.21_source.zip
+          rm -f Nexus_Companion_0.13_source.zip Nexus_Companion_0.14_source.zip Nexus_Companion_0.15_source.zip Nexus_Companion_0.16_source.zip Nexus_Companion_0.17_source.zip Nexus_Companion_0.18_source.zip Nexus_Companion_0.19_source.zip Nexus_Companion_0.20_source.zip Nexus_Companion_0.21_source.zip Nexus_Companion_0.22_source.zip
           cp -a imported/. .
           rm -rf imported
           git add -A
