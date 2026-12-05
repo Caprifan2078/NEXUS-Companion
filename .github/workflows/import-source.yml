@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [Nexus_Companion_0.13_source.zip, Nexus_Companion_0.14_source.zip, Nexus_Companion_0.15_source.zip, Nexus_Companion_0.16_source.zip, Nexus_Companion_0.17_source.zip, Nexus_Companion_0.18_source.zip, Nexus_Companion_0.19_source.zip]
+    paths: [Nexus_Companion_0.13_source.zip, Nexus_Companion_0.14_source.zip, Nexus_Companion_0.15_source.zip, Nexus_Companion_0.16_source.zip, Nexus_Companion_0.17_source.zip, Nexus_Companion_0.18_source.zip, Nexus_Companion_0.19_source.zip, Nexus_Companion_0.20_source.zip]
 permissions:
   contents: read
 jobs:
@@ -45,6 +45,7 @@ jobs:
           python picture_smoke.py /tmp/nexus-companion
           if [ -f edit_smoke.py ]; then python edit_smoke.py /tmp/nexus-companion; fi
           if [ -f voice_smoke.py ]; then python voice_smoke.py /tmp/nexus-companion; fi
+          if [ -f speech_smoke.py ]; then python speech_smoke.py /tmp/nexus-companion; fi
           python conversation_smoke.py /tmp/nexus-companion
           if [ -f mixed_smoke.py ]; then python mixed_smoke.py /tmp/nexus-companion; fi
           if [ -f mixed_recovery_smoke.py ]; then python mixed_recovery_smoke.py /tmp/nexus-companion; fi
@@ -61,6 +62,9 @@ jobs:
       - name: Native Windows voice API smoke (0.19+)
         if: runner.os == 'Windows' && hashFiles('imported/voice_smoke.py') != ''
         run: python imported/voice_smoke.py imported/NexusCompanion.exe
+      - name: Native Windows speech API smoke (0.20+)
+        if: runner.os == 'Windows' && hashFiles('imported/speech_smoke.py') != ''
+        run: python imported/speech_smoke.py imported/NexusCompanion.exe
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:
@@ -88,9 +92,10 @@ jobs:
           if [ -f Nexus_Companion_0.17_source.zip ]; then version=0.17; fi
           if [ -f Nexus_Companion_0.18_source.zip ]; then version=0.18; fi
           if [ -f Nexus_Companion_0.19_source.zip ]; then version=0.19; fi
+          if [ -f Nexus_Companion_0.20_source.zip ]; then version=0.20; fi
           branch="import/alpha-$version"
           git switch -c "$branch"
-          rm -f Nexus_Companion_0.13_source.zip Nexus_Companion_0.14_source.zip Nexus_Companion_0.15_source.zip Nexus_Companion_0.16_source.zip Nexus_Companion_0.17_source.zip Nexus_Companion_0.18_source.zip Nexus_Companion_0.19_source.zip
+          rm -f Nexus_Companion_0.13_source.zip Nexus_Companion_0.14_source.zip Nexus_Companion_0.15_source.zip Nexus_Companion_0.16_source.zip Nexus_Companion_0.17_source.zip Nexus_Companion_0.18_source.zip Nexus_Companion_0.19_source.zip Nexus_Companion_0.20_source.zip
           cp -a imported/. .
           rm -rf imported
           git add -A
