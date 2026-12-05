@@ -53,6 +53,7 @@ jobs:
           if [ -f workflow_smoke.py ]; then python workflow_smoke.py /tmp/nexus-companion; fi
           if [ -f workflow_recovery_smoke.py ]; then python workflow_recovery_smoke.py /tmp/nexus-companion; fi
           if [ -f codeaudit_smoke.py ]; then python codeaudit_smoke.py /tmp/nexus-companion; fi
+          if [ -f coderepair_smoke.py ]; then python coderepair_smoke.py /tmp/nexus-companion; fi
       - name: Build Windows executable
         if: runner.os == 'Windows'
         working-directory: imported
@@ -78,6 +79,9 @@ jobs:
       - name: Native Windows static Go audit smoke (0.29+)
         if: runner.os == 'Windows' && hashFiles('imported/codeaudit_smoke.py') != ''
         run: python imported/codeaudit_smoke.py imported/NexusCompanion.exe
+      - name: Native Windows code repair smoke (0.30+)
+        if: runner.os == 'Windows' && hashFiles('imported/coderepair_smoke.py') != ''
+        run: python imported/coderepair_smoke.py imported/NexusCompanion.exe
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:
