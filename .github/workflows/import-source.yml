@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [Nexus_Companion_0.13_source.zip, Nexus_Companion_0.14_source.zip, Nexus_Companion_0.15_source.zip, Nexus_Companion_0.16_source.zip]
+    paths: [Nexus_Companion_0.13_source.zip, Nexus_Companion_0.14_source.zip, Nexus_Companion_0.15_source.zip, Nexus_Companion_0.16_source.zip, Nexus_Companion_0.17_source.zip]
 permissions:
   contents: read
 jobs:
@@ -45,6 +45,7 @@ jobs:
           python picture_smoke.py /tmp/nexus-companion
           python conversation_smoke.py /tmp/nexus-companion
           if [ -f mixed_smoke.py ]; then python mixed_smoke.py /tmp/nexus-companion; fi
+          if [ -f mixed_recovery_smoke.py ]; then python mixed_recovery_smoke.py /tmp/nexus-companion; fi
       - name: Build Windows executable
         if: runner.os == 'Windows'
         working-directory: imported
@@ -79,9 +80,10 @@ jobs:
           if [ -f Nexus_Companion_0.14_source.zip ]; then version=0.14; fi
           if [ -f Nexus_Companion_0.15_source.zip ]; then version=0.15; fi
           if [ -f Nexus_Companion_0.16_source.zip ]; then version=0.16; fi
+          if [ -f Nexus_Companion_0.17_source.zip ]; then version=0.17; fi
           branch="import/alpha-$version"
           git switch -c "$branch"
-          rm -f Nexus_Companion_0.13_source.zip Nexus_Companion_0.14_source.zip Nexus_Companion_0.15_source.zip Nexus_Companion_0.16_source.zip
+          rm -f Nexus_Companion_0.13_source.zip Nexus_Companion_0.14_source.zip Nexus_Companion_0.15_source.zip Nexus_Companion_0.16_source.zip Nexus_Companion_0.17_source.zip
           cp -a imported/. .
           rm -rf imported
           git add -A
