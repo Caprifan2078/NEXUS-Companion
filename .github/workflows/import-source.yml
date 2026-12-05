@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [Nexus_Companion_0.13_source.zip, Nexus_Companion_0.14_source.zip, Nexus_Companion_0.15_source.zip, Nexus_Companion_0.16_source.zip, Nexus_Companion_0.17_source.zip, Nexus_Companion_0.18_source.zip, Nexus_Companion_0.19_source.zip, Nexus_Companion_0.20_source.zip, Nexus_Companion_0.21_source.zip, Nexus_Companion_0.22_source.zip]
+    paths: ['Nexus_Companion_*_source.zip']
 permissions:
   contents: read
 jobs:
@@ -88,20 +88,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Prepare reviewed import branch
         run: |
-          python3 tools/import_source.py --auto imported
-          version=0.13
-          if [ -f Nexus_Companion_0.14_source.zip ]; then version=0.14; fi
-          if [ -f Nexus_Companion_0.15_source.zip ]; then version=0.15; fi
-          if [ -f Nexus_Companion_0.16_source.zip ]; then version=0.16; fi
-          if [ -f Nexus_Companion_0.17_source.zip ]; then version=0.17; fi
-          if [ -f Nexus_Companion_0.18_source.zip ]; then version=0.18; fi
-          if [ -f Nexus_Companion_0.19_source.zip ]; then version=0.19; fi
-          if [ -f Nexus_Companion_0.20_source.zip ]; then version=0.20; fi
-          if [ -f Nexus_Companion_0.21_source.zip ]; then version=0.21; fi
-          if [ -f Nexus_Companion_0.22_source.zip ]; then version=0.22; fi
+          archive="$(python3 tools/import_source.py --select)"
+          python3 tools/import_source.py "$archive" imported
+          version="${archive#Nexus_Companion_}"
+          version="${version%_source.zip}"
           branch="import/alpha-$version"
           git switch -c "$branch"
-          rm -f Nexus_Companion_0.13_source.zip Nexus_Companion_0.14_source.zip Nexus_Companion_0.15_source.zip Nexus_Companion_0.16_source.zip Nexus_Companion_0.17_source.zip Nexus_Companion_0.18_source.zip Nexus_Companion_0.19_source.zip Nexus_Companion_0.20_source.zip Nexus_Companion_0.21_source.zip Nexus_Companion_0.22_source.zip
+          rm -f -- "$archive"
           cp -a imported/. .
           rm -rf imported
           git add -A
