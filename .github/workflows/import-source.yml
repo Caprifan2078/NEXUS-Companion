@@ -51,6 +51,7 @@ jobs:
           if [ -f mixed_smoke.py ]; then python mixed_smoke.py /tmp/nexus-companion; fi
           if [ -f mixed_recovery_smoke.py ]; then python mixed_recovery_smoke.py /tmp/nexus-companion; fi
           if [ -f workflow_smoke.py ]; then python workflow_smoke.py /tmp/nexus-companion; fi
+          if [ -f workflow_recovery_smoke.py ]; then python workflow_recovery_smoke.py /tmp/nexus-companion; fi
       - name: Build Windows executable
         if: runner.os == 'Windows'
         working-directory: imported
