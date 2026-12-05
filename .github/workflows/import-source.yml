@@ -41,6 +41,7 @@ jobs:
           if [ -f fileagent_smoke.py ]; then python fileagent_smoke.py /tmp/nexus-companion; fi
           python recovery_smoke.py /tmp/nexus-companion
           python apps_smoke.py /tmp/nexus-companion
+          if [ -f workspaces_smoke.py ]; then python workspaces_smoke.py /tmp/nexus-companion; fi
           python downloads_smoke.py /tmp/nexus-companion
           python search_smoke.py /tmp/nexus-companion
           python picture_smoke.py /tmp/nexus-companion
@@ -86,6 +87,9 @@ jobs:
       - name: Native Windows explicit repair apply and rollback (0.33+)
         if: runner.os == 'Windows' && hashFiles('imported/repairapply_smoke.py') != ''
         run: python imported/repairapply_smoke.py imported/NexusCompanion.exe
+      - name: Native Windows workspace profile smoke (0.37+)
+        if: runner.os == 'Windows' && hashFiles('imported/workspaces_smoke.py') != ''
+        run: python imported/workspaces_smoke.py imported/NexusCompanion.exe
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:
