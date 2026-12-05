@@ -16,6 +16,7 @@ APPROVED = {
     'Nexus_Companion_0.20_source.zip': ('71c96fbea45e544b383b93f6b09ab85cb5cdfbd3ff29b3163cf549864446f293', 89),
     'Nexus_Companion_0.21_source.zip': ('b48b61fa596e0372094ab5350ac31b7cc868b2b51c2ecaf8aa8dd5117cbfb499', 93),
     'Nexus_Companion_0.22_source.zip': ('2304515b05d966bb20ba92e2dc92367a6a9144017b4b4edea665a612fd174ce2', 96),
+    'Nexus_Companion_0.23_source.zip': ('2d4a1c39d6f51fb11cd7c1e4af7d2ad98466102086968baedbe5d8d814662b8d', 98),
 }
 
 
@@ -31,7 +32,7 @@ def extract(archive: pathlib.Path, destination: pathlib.Path) -> None:
     import io
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         entries = z.infolist()
-        if len(entries) != approved[1] or sum(i.file_size for i in entries) > 500_000:
+        if len(entries) != approved[1] or sum(i.file_size for i in entries) > 1_000_000:
             raise ValueError('unexpected source manifest size')
         names = set()
         for entry in entries:
@@ -57,12 +58,20 @@ def extract(archive: pathlib.Path, destination: pathlib.Path) -> None:
     print(f'Verified and extracted {approved[1]} source files')
 
 
+def selected_archive() -> str:
+    present = [name for name in APPROVED if pathlib.Path(name).is_file()]
+    if not present:
+        raise SystemExit('Upload an approved source archive first')
+    return max(present, key=lambda name: tuple(map(int, name.split('_')[2].split('.'))))
+
+
 if __name__ == '__main__':
+    if sys.argv[1:] == ['--select']:
+        print(selected_archive())
+        raise SystemExit(0)
     if len(sys.argv) != 3:
         raise SystemExit('usage: import_source.py ARCHIVE NEW_DIRECTORY')
     name = sys.argv[1]
     if name == '--auto':
-        name = next((p for p in reversed(APPROVED) if pathlib.Path(p).is_file()), '')
-        if not name:
-            raise SystemExit('Upload an approved source archive first')
+        name = selected_archive()
     extract(pathlib.Path(name), pathlib.Path(sys.argv[2]))
