@@ -50,6 +50,7 @@ jobs:
           python conversation_smoke.py /tmp/nexus-companion
           if [ -f mixed_smoke.py ]; then python mixed_smoke.py /tmp/nexus-companion; fi
           if [ -f mixed_recovery_smoke.py ]; then python mixed_recovery_smoke.py /tmp/nexus-companion; fi
+          if [ -f workflow_smoke.py ]; then python workflow_smoke.py /tmp/nexus-companion; fi
       - name: Build Windows executable
         if: runner.os == 'Windows'
         working-directory: imported
@@ -69,6 +70,9 @@ jobs:
       - name: Native Windows filename agent smoke (0.21+)
         if: runner.os == 'Windows' && hashFiles('imported/fileagent_smoke.py') != ''
         run: python imported/fileagent_smoke.py imported/NexusCompanion.exe
+      - name: Native Windows local workflow smoke (0.26+)
+        if: runner.os == 'Windows' && hashFiles('imported/workflow_smoke.py') != ''
+        run: python imported/workflow_smoke.py imported/NexusCompanion.exe
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:
