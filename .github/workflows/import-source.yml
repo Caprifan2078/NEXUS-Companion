@@ -43,6 +43,7 @@ jobs:
           python apps_smoke.py /tmp/nexus-companion
           if [ -f workspaces_smoke.py ]; then python workspaces_smoke.py /tmp/nexus-companion; fi
           if [ -f nexuslink_smoke.py ]; then python nexuslink_smoke.py /tmp/nexus-companion; fi
+          if [ -f linkping_smoke.py ]; then python linkping_smoke.py /tmp/nexus-companion; fi
           python downloads_smoke.py /tmp/nexus-companion
           python search_smoke.py /tmp/nexus-companion
           python picture_smoke.py /tmp/nexus-companion
