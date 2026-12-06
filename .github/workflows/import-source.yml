@@ -50,6 +50,10 @@ jobs:
           if [ -f linkping_smoke.py ]; then python linkping_smoke.py /tmp/nexus-companion; fi
           if [ -f linkcount_smoke.py ]; then python linkcount_smoke.py /tmp/nexus-companion; fi
           if [ -f linksdk_smoke.py ]; then python -B linksdk_smoke.py /tmp/nexus-companion; fi
+          if [ -f inkmind_link_smoke.py ]; then
+            go build -trimpath -ldflags="-s -w -X main.linkAdapterMode=inkmind" -o /tmp/inkmind-link .
+            python -B inkmind_link_smoke.py /tmp/nexus-companion /tmp/inkmind-link
+          fi
           python downloads_smoke.py /tmp/nexus-companion
           python search_smoke.py /tmp/nexus-companion
           python picture_smoke.py /tmp/nexus-companion
@@ -98,12 +102,19 @@ jobs:
       - name: Native Windows workspace context handoff smoke (0.39+)
         if: runner.os == 'Windows' && hashFiles('imported/workspaces_smoke.py') != ''
         run: python imported/workspaces_smoke.py imported/NexusCompanion.exe
+      - name: Native Windows InkMind export adapter smoke (0.46+)
+        if: runner.os == 'Windows' && hashFiles('imported/inkmind_link_smoke.py') != ''
+        working-directory: imported
+        run: |
+          go build -trimpath -ldflags="-s -w -X main.linkAdapterMode=inkmind" -o InkMindLink.exe .
+          python -B inkmind_link_smoke.py NexusCompanion.exe InkMindLink.exe
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:
           name: nexus-companion-windows
           path: |
             imported/NexusCompanion.exe
+            imported/InkMindLink.exe
             imported/README.md
             imported/CHANGELOG_*.md
           if-no-files-found: error
