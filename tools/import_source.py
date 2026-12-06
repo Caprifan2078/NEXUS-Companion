@@ -67,92 +67,7 @@ def extract(archive: pathlib.Path, destination: pathlib.Path) -> None:
             name = entry.filename
             path = pathlib.PurePosixPath(name)
             # Keep the accepted manifest portable across Windows and POSIX.
-            reserved = {'CON', 'PRN', 'AUX', 'NUL', 'CONIN != name or path.is_absolute() or '..' in path.parts
-                    or '\\' in name or ':' in name or name.casefold() in names
-                    or entry.is_dir() or stat.S_ISLNK(entry.external_attr >> 16)):
-                raise ValueError('unsafe archive entry: ' + name)
-            if not (name == '.github/workflows/ci.yml' or (len(path.parts) == 1 and
-                    (name in {'.gitignore', 'go.mod', 'index.html', 'README.md', 'TEST_RESULTS.txt'}
-                     or path.suffix in {'.go', '.py'} or (name.startswith('CHANGELOG_') and path.suffix == '.md')))):
-                raise ValueError('unexpected path: ' + name)
-            names.add(name.casefold())
-            exact_names.add(name)
-        if not {'go.mod', 'main.go', 'index.html', '.github/workflows/ci.yml'} <= exact_names:
-            raise ValueError('required source missing')
-        destination.mkdir()
-        try:
-            for entry in entries:
-                target = destination.joinpath(*pathlib.PurePosixPath(entry.filename).parts)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                with target.open('xb') as f:
-                    f.write(z.read(entry))
-        except BaseException:
-            # Only clean up a destination created by this invocation.
-            shutil.rmtree(destination)
-            raise
-    print(f'Verified and extracted {approved[1]} source files')
-
-
-def selected_archive() -> str:
-    present = [name for name in APPROVED if pathlib.Path(name).is_file()]
-    if not present:
-        raise SystemExit('Upload an approved source archive first')
-    return max(present, key=lambda name: tuple(map(int, name.split('_')[2].split('.'))))
-
-
-if __name__ == '__main__':
-    if sys.argv[1:] == ['--select']:
-        print(selected_archive())
-        raise SystemExit(0)
-    if len(sys.argv) != 3:
-        raise SystemExit('usage: import_source.py ARCHIVE NEW_DIRECTORY')
-    name = sys.argv[1]
-    if name == '--auto':
-        name = selected_archive()
-    extract(pathlib.Path(name), pathlib.Path(sys.argv[2]))
-, 'CONOUT != name or path.is_absolute() or '..' in path.parts
-                    or '\\' in name or ':' in name or name.casefold() in names
-                    or entry.is_dir() or stat.S_ISLNK(entry.external_attr >> 16)):
-                raise ValueError('unsafe archive entry: ' + name)
-            if not (name == '.github/workflows/ci.yml' or (len(path.parts) == 1 and
-                    (name in {'.gitignore', 'go.mod', 'index.html', 'README.md', 'TEST_RESULTS.txt'}
-                     or path.suffix in {'.go', '.py'} or (name.startswith('CHANGELOG_') and path.suffix == '.md')))):
-                raise ValueError('unexpected path: ' + name)
-            names.add(name.casefold())
-        if not {'go.mod', 'main.go', 'index.html', '.github/workflows/ci.yml'} <= names:
-            raise ValueError('required source missing')
-        destination.mkdir()
-        try:
-            for entry in entries:
-                target = destination.joinpath(*pathlib.PurePosixPath(entry.filename).parts)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                with target.open('xb') as f:
-                    f.write(z.read(entry))
-        except BaseException:
-            # Only clean up a destination created by this invocation.
-            shutil.rmtree(destination)
-            raise
-    print(f'Verified and extracted {approved[1]} source files')
-
-
-def selected_archive() -> str:
-    present = [name for name in APPROVED if pathlib.Path(name).is_file()]
-    if not present:
-        raise SystemExit('Upload an approved source archive first')
-    return max(present, key=lambda name: tuple(map(int, name.split('_')[2].split('.'))))
-
-
-if __name__ == '__main__':
-    if sys.argv[1:] == ['--select']:
-        print(selected_archive())
-        raise SystemExit(0)
-    if len(sys.argv) != 3:
-        raise SystemExit('usage: import_source.py ARCHIVE NEW_DIRECTORY')
-    name = sys.argv[1]
-    if name == '--auto':
-        name = selected_archive()
-    extract(pathlib.Path(name), pathlib.Path(sys.argv[2]))
-} | {
+            reserved = {'CON', 'PRN', 'AUX', 'NUL', 'CONIN$', 'CONOUT$'} | {
                 prefix + digit for prefix in ('COM', 'LPT') for digit in '123456789¹²³'
             }
             if (any(part.endswith((' ', '.')) or part.split('.')[0].rstrip(' ').upper() in reserved
@@ -168,7 +83,8 @@ if __name__ == '__main__':
                      or path.suffix in {'.go', '.py'} or (name.startswith('CHANGELOG_') and path.suffix == '.md')))):
                 raise ValueError('unexpected path: ' + name)
             names.add(name.casefold())
-        if not {'go.mod', 'main.go', 'index.html', '.github/workflows/ci.yml'} <= names:
+            exact_names.add(name)
+        if not {'go.mod', 'main.go', 'index.html', '.github/workflows/ci.yml'} <= exact_names:
             raise ValueError('required source missing')
         destination.mkdir()
         try:
