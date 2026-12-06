@@ -1,0 +1,31 @@
+name: Source importer regression
+on:
+  push:
+    paths:
+      - 'tools/import_source.py'
+      - 'tools/test_import_source.py'
+      - '.github/workflows/importer-regression.yml'
+  pull_request:
+    paths:
+      - 'tools/import_source.py'
+      - 'tools/test_import_source.py'
+      - '.github/workflows/importer-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run importer regression tests without source archive
+        working-directory: tools
+        run: python -B -m unittest -v test_import_source
