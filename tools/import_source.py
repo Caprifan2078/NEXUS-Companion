@@ -2,6 +2,7 @@
 import hashlib
 import pathlib
 import stat
+import shutil
 import sys
 import zipfile
 
@@ -75,11 +76,16 @@ def extract(archive: pathlib.Path, destination: pathlib.Path) -> None:
         if not {'go.mod', 'main.go', 'index.html', '.github/workflows/ci.yml'} <= names:
             raise ValueError('required source missing')
         destination.mkdir()
-        for entry in entries:
-            target = destination.joinpath(*pathlib.PurePosixPath(entry.filename).parts)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with target.open('xb') as f:
-                f.write(z.read(entry))
+        try:
+            for entry in entries:
+                target = destination.joinpath(*pathlib.PurePosixPath(entry.filename).parts)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with target.open('xb') as f:
+                    f.write(z.read(entry))
+        except BaseException:
+            # Only clean up a destination created by this invocation.
+            shutil.rmtree(destination)
+            raise
     print(f'Verified and extracted {approved[1]} source files')
 
 
