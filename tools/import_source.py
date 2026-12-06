@@ -32,6 +32,7 @@ APPROVED = {
     'Nexus_Companion_0.36_source.zip': ('cf6f9024813917ee42184311679989438c9a32560ab59c0e3dab02ff66b2484d', 138),
     'Nexus_Companion_0.37_source.zip': ('8f78aed4100d2c4f2e3c8fcc976ca1edc9fd22a97bde7d938f731df053b2c861', 143),
     'Nexus_Companion_0.38_source.zip': ('bdb31ee70c3ec6412eeaeb8f57356cca478a8d9403bd336159a1a83766da245a', 145),
+    'Nexus_Companion_0.39_source.zip': ('faa3c1782d99e1281fcc2ce9d24e277af649106ee63c3122caef171962a0d7df', 146),
 }
 
 
