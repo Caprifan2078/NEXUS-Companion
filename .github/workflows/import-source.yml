@@ -87,7 +87,7 @@ jobs:
       - name: Native Windows explicit repair apply and rollback (0.33+)
         if: runner.os == 'Windows' && hashFiles('imported/repairapply_smoke.py') != ''
         run: python imported/repairapply_smoke.py imported/NexusCompanion.exe
-      - name: Native Windows workspace and app-link smoke (0.38+)
+      - name: Native Windows workspace context handoff smoke (0.39+)
         if: runner.os == 'Windows' && hashFiles('imported/workspaces_smoke.py') != ''
         run: python imported/workspaces_smoke.py imported/NexusCompanion.exe
       - uses: actions/upload-artifact@v4
