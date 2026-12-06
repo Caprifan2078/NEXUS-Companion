@@ -3,7 +3,7 @@
 Local-first multimodal AI assistant for Windows, written in Go. Experimental alpha, not a production release.
 
 ## Source status
-The latest reviewed source snapshot is `Nexus_Companion_0.39_source.zip` (146 files; SHA-256 `faa3c1782d99e1281fcc2ce9d24e277af649106ee63c3122caef171962a0d7df`). It has been built and tested locally, but the ZIP itself has not yet been uploaded to this repository. Previously approved 0.13–0.38 archives remain supported; the import selects the highest approved archive present. Source code is not yet imported.
+The latest reviewed source snapshot is `Nexus_Companion_0.39_source.zip` (146 files; SHA-256 `19767f693131a3f57c1a1e669a09a546d050612d620d0e8595a0c2ac7185e247`). It has been built and tested locally, but the ZIP itself has not yet been uploaded to this repository. Previously approved 0.13–0.38 archives remain supported; the import selects the highest approved archive present. Source code is not yet imported.
 
 This repository is public. Do not upload personal documents, configuration directories, job history, model weights, secrets or private logs. To initialize the full source, extract the reviewed source-only ZIP into the repository root and commit it on a separate branch, then open a pull request. Alternatively upload the exact approved ZIP to the root. The import workflow verifies its hash, tests and builds on Windows/Linux and attempts to publish a review branch. The archive is not the Windows distribution.
 
