@@ -64,6 +64,27 @@ class ImportTests(unittest.TestCase):
                 self.assertFalse(self.destination.exists())
                 self.assertFalse((self.root / 'escape.go').exists())
 
+    def test_exact_required_filename_case(self):
+        files = dict(self.REQUIRED)
+        files['MAIN.go'] = files.pop('main.go')
+        with self.assertRaisesRegex(ValueError, 'required'):
+            self.run_import(self.make_archive(files))
+        self.assertFalse(self.destination.exists())
+
+    def test_nonportable_windows_names(self):
+        for bad in ('CON.go', 'nul.py', 'LPT1.go', 'com².py',
+                    'aux .go', 'bad?.go', 'bad|.py', 'bad\x01.go'):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(ValueError, 'unsafe'):
+                    self.run_import(self.make_archive({**self.REQUIRED, bad: b'bad'}))
+                self.assertFalse(self.destination.exists())
+
+    def test_oversize_archive_read_is_bounded(self):
+        self.archive.write_bytes(b'x' * 1_000_001)
+        with self.assertRaisesRegex(ValueError, 'archive too large'):
+            import_source.extract(self.archive, self.destination)
+        self.assertFalse(self.destination.exists())
+
     def test_existing_destination_untouched(self):
         self.destination.mkdir()
         marker = self.destination / 'keep.txt'
